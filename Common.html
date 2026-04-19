@@ -1,0 +1,16 @@
+<script>
+const APP_URL = '<?= APP_URL ?>';
+const money = n => (Number(n || 0)).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast = msg => { const t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); };
+function server(fn, ...args){ return new Promise((resolve,reject)=>{ google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err && err.message ? err.message : err))).[fn](...args); }); }
+function go(page){ const url = APP_URL ? (APP_URL + '?page=' + encodeURIComponent(page)) : ('?page=' + encodeURIComponent(page)); window.top.location.href = url; }
+function setSession(user){ localStorage.setItem('SOKAR_USER', JSON.stringify(user)); }
+function getSession(){ try{return JSON.parse(localStorage.getItem('SOKAR_USER')||'null')}catch(e){return null} }
+function logout(){ localStorage.removeItem('SOKAR_USER'); go('index'); }
+function requireSession(types=[]){ const u=getSession(); if(!u){ go('index'); return null; } if(types.length && !types.includes(u.pointType)){ go('index'); return null; } return u; }
+function normalizeData(res){ return { categories:(res.categories||[]), branches:(res.branches||[]), products:(res.products||[]), users:(res.users||[]), stock:(res.stock||[]), sales:(res.sales||[]), qrOrders:(res.qrOrders||[]), crmOrders:(res.crmOrders||[]) }; }
+function stockFor(db, branch, item){ const row=(db.stock||[]).find(s=>s.branch===branch&&s.item===item); return row?Number(row.qty||0):0; }
+function isWeight(p){ return String((p.unit||'')).trim()==='كيلو'; }
+function qtyLabel(item){ return isWeight(item) ? String(item.qty) + ' جم' : String(item.qty); }
+</script>

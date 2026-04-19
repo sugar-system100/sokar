@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>الدليفري</title><?!= include('Styles'); ?></head><body><div class="wrap"><div class="pagehead"><div><h1>الدليفري</h1><div class="small" id="who"></div></div><div class="topbar"><button class="btn btn-light" onclick="go('index')">الرئيسية</button><button class="btn btn-light" onclick="logout()">خروج</button></div></div><div class="card section-card"><h2>طلبات التنفيذ</h2><div class="table-wrap"><table><thead><tr><th>الكود</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div></div></div><div id="toast" class="toast"></div><?!= include('Common'); ?><script>
+let DB=null,currentUser=requireSession(['الدليفري','إدارة']);
+if(currentUser) document.getElementById('who').textContent=currentUser.displayName||currentUser.user;
+function render(){ document.getElementById('rows').innerHTML=(DB.crmOrders||[]).filter(r=>r.execTo===currentUser.branch||r.execTo==='الدليفري').map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.customer)}</td><td>${esc(r.phone)}</td><td>${money(r.total)}</td><td>${esc(r.execStatus||r.status)}</td></tr>`).join(''); }
+async function refreshData(){ try{ DB=normalizeData(await server('getInitialData')); render(); }catch(err){ toast(err.message); } }
+refreshData();
+</script></body></html>
